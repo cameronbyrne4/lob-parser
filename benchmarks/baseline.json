@@ -1,6 +1,6 @@
 {
   "context": {
-    "date": "2026-03-04T02:37:05-08:00",
+    "date": "2026-03-04T03:57:14-08:00",
     "host_name": "Camerons-MacBook-Air.local",
     "executable": "./build/release/lob-bench",
     "num_cpus": 8,
@@ -26,7 +26,7 @@
         "num_sharing": 1
       }
     ],
-    "load_avg": [2.21338,5.78662,6.5415],
+    "load_avg": [3.3501,3.20264,3.44336],
     "library_version": "v1.9.5",
     "library_build_type": "release",
     "json_schema_version": 1
@@ -42,8 +42,8 @@
       "repetition_index": 0,
       "threads": 1,
       "iterations": 10000000,
-      "real_time": 1.8506249994970858e+00,
-      "cpu_time": 1.8467999999999929e+00,
+      "real_time": 1.8431207980029285e+00,
+      "cpu_time": 1.8417000000000128e+00,
       "time_unit": "ns"
     },
     {
@@ -56,8 +56,8 @@
       "repetition_index": 0,
       "threads": 1,
       "iterations": 5000000,
-      "real_time": 4.7456081956624985e+00,
-      "cpu_time": 4.7419999999999796e+00,
+      "real_time": 4.9992833985015750e+00,
+      "cpu_time": 4.9988000000000365e+00,
       "time_unit": "ns"
     }
   ]

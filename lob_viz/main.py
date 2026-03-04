@@ -1,9 +1,16 @@
 from __future__ import annotations
 
 import asyncio
+import sys
+from pathlib import Path
 from typing import Any, Dict
 
 from fastapi import FastAPI, WebSocket, WebSocketDisconnect
+
+# Ensure pyitch (built in build/debug) is importable when run from project root.
+_build_debug = Path(__file__).resolve().parent.parent / "build" / "debug"
+if _build_debug.exists() and str(_build_debug) not in sys.path:
+    sys.path.insert(0, str(_build_debug))
 
 import pyitch
 
@@ -36,7 +43,5 @@ async def lob_websocket(websocket: WebSocket, symbol: str) -> None:
         return
 
 
-# Run with:
-#   export PYTHONPATH="$PWD/build/debug:$PYTHONPATH"
-#   uvicorn lob_viz.main:app --reload
+# Run with: uvicorn lob_viz.main:app --reload (from project root)
 
