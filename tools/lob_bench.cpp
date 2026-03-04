@@ -60,8 +60,9 @@ BENCHMARK(BM_DecodeAddOrder)->Iterations(10'000'000);
 
 // Benchmark: full LOBEngine processing of Add Order messages.
 static void BM_LOBEngineAddOrder(benchmark::State& state) {
-    LOBEngine engine;
-    engine.lob().tick_size; // just to ensure object constructed; no-op
+    // Use smaller order map capacity in the benchmark so the engine fits on the stack.
+    using BenchEngine = LOBEngine<(1u << 15)>;
+    BenchEngine engine;
 
     auto buf = make_add_order_buf('B', 1, 100, 10000);
     for (auto _ : state) {

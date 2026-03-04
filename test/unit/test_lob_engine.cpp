@@ -56,7 +56,8 @@ static std::array<std::byte, 36> make_add_order(char side, std::uint64_t order_r
 }
 
 TEST(LOBEngineTest, AddOrderUpdatesBook) {
-    LOBEngine engine;
+    using TestEngine = LOBEngine<(1u << 12)>;
+    TestEngine engine;
     auto buf = make_add_order('B', 42, 100, 10000);
     engine.process_message(buf);
 
