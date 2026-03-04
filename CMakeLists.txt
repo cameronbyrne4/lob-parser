@@ -26,6 +26,18 @@ enable_testing()
 
 add_subdirectory(test)
 
+# Optional Python bindings (require pybind11)
+find_package(pybind11 CONFIG QUIET)
+if(pybind11_FOUND)
+  pybind11_add_module(pyitch
+    src/bindings/pyitch.cpp
+  )
+  target_link_libraries(pyitch
+    PRIVATE
+      itch
+  )
+endif()
+
 # Optional benchmarks (require Google Benchmark via vcpkg or system install)
 find_package(benchmark CONFIG QUIET)
 if(benchmark_FOUND)
