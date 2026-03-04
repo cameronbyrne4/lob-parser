@@ -26,3 +26,17 @@ enable_testing()
 
 add_subdirectory(test)
 
+# Optional benchmarks (require Google Benchmark via vcpkg or system install)
+find_package(benchmark CONFIG QUIET)
+if(benchmark_FOUND)
+  add_executable(lob-bench
+    tools/lob_bench.cpp
+  )
+  target_link_libraries(lob-bench
+    PRIVATE
+      itch
+      benchmark::benchmark
+      benchmark::benchmark_main
+  )
+endif()
+
