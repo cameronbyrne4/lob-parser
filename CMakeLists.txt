@@ -17,6 +17,7 @@ endif()
 
 add_library(itch STATIC
   src/decoder.cpp
+  src/lob_engine.cpp
 )
 
 target_include_directories(itch PUBLIC include)
