@@ -40,3 +40,16 @@ if(benchmark_FOUND)
   )
 endif()
 
+# Replay tool for gzip-framed ITCH streams (requires zlib)
+find_package(ZLIB QUIET)
+if(ZLIB_FOUND)
+  add_executable(lob-replay
+    tools/lob_replay.cpp
+  )
+  target_link_libraries(lob-replay
+    PRIVATE
+      itch
+      ZLIB::ZLIB
+  )
+endif()
+
