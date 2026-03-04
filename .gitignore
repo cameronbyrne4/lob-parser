@@ -1,0 +1,6 @@
+*.md
+data/*
+
+build/
+*.pyc
+__pycache__/
