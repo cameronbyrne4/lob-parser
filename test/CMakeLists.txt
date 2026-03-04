@@ -12,14 +12,25 @@ target_link_libraries(test_decoder
     GTest::gtest_main
 )
 
-# On macOS, add rpath so the test executable can find GTest dylibs at runtime
-# (needed when using shared GTest from Anaconda/Homebrew)
+add_executable(test_price_ladder
+  unit/test_price_ladder.cpp
+)
+
+target_link_libraries(test_price_ladder
+  PRIVATE
+    itch
+    GTest::gtest_main
+)
+
 if(APPLE)
   set_target_properties(test_decoder PROPERTIES
+    BUILD_RPATH "$<TARGET_FILE_DIR:GTest::gtest_main>"
+  )
+  set_target_properties(test_price_ladder PROPERTIES
     BUILD_RPATH "$<TARGET_FILE_DIR:GTest::gtest_main>"
   )
 endif()
 
 add_test(NAME test_decoder COMMAND test_decoder)
-
+add_test(NAME test_price_ladder COMMAND test_price_ladder)
 
