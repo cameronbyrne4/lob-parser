@@ -11,6 +11,9 @@
 
 namespace itch {
 
+// Decode a System Event message ('S').
+[[nodiscard]] SystemEventMessage decode_system_event(std::span<const std::byte> buf) noexcept;
+
 // Decode an Add Order message ('A') from a raw ITCH buffer.
 // Expects buf to contain the message type byte at offset 0 and the
 // rest of the ITCH Add Order payload following the specification.

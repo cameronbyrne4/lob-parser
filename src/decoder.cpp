@@ -47,6 +47,29 @@ namespace {
 
 }  // namespace
 
+SystemEventMessage decode_system_event(std::span<const std::byte> buf) noexcept {
+    // Layout:
+    // [0]     = message type 'S'
+    // [1..2]  = stock locate
+    // [3..4]  = tracking number
+    // [5..10] = timestamp (6 bytes)
+    // [11]    = event code
+
+    constexpr std::size_t expected_size = 12;
+    SystemEventMessage msg{};
+
+    if (buf.size() < expected_size) {
+        return msg;
+    }
+
+    const auto* data = buf.data();
+    msg.stock_locate    = static_cast<std::uint16_t>(read_be32(data, 1) >> 16);
+    msg.tracking_number = static_cast<std::uint16_t>(read_be32(data, 3) >> 16);
+    msg.timestamp       = read_be48_timestamp(data, 5);
+    msg.event_code      = static_cast<char>(buf[11]);
+    return msg;
+}
+
 AddOrderMessage decode_add_order(std::span<const std::byte> buf) noexcept {
     // Expected layout (from ITCH 5.0 spec), bytes relative to start of message:
     // [0]      = message type 'A'
