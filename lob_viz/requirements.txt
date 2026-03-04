@@ -1,0 +1,6 @@
+fastapi>=0.110
+uvicorn[standard]>=0.27
+websockets>=10.4
+httpx>=0.27
+# pyitch is built from the C++ core (not a PyPI package).
+
