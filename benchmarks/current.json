@@ -1,0 +1,156 @@
+{
+  "context": {
+    "date": "2026-03-10T00:40:30-07:00",
+    "host_name": "Camerons-MacBook-Air.local",
+    "executable": "./build/release/lob-bench",
+    "num_cpus": 8,
+    "mhz_per_cpu": 24,
+    "cpu_scaling_enabled": false,
+    "caches": [
+      {
+        "type": "Data",
+        "level": 1,
+        "size": 65536,
+        "num_sharing": 0
+      },
+      {
+        "type": "Instruction",
+        "level": 1,
+        "size": 131072,
+        "num_sharing": 0
+      },
+      {
+        "type": "Unified",
+        "level": 2,
+        "size": 4194304,
+        "num_sharing": 1
+      }
+    ],
+    "load_avg": [5.78711,5.36133,4.02539],
+    "library_version": "v1.9.5",
+    "library_build_type": "release",
+    "json_schema_version": 1
+  },
+  "benchmarks": [
+    {
+      "name": "BM_DecodeAddOrder/iterations:10000000_mean",
+      "family_index": 0,
+      "per_family_instance_index": 0,
+      "run_name": "BM_DecodeAddOrder/iterations:10000000",
+      "run_type": "aggregate",
+      "repetitions": 7,
+      "threads": 1,
+      "aggregate_name": "mean",
+      "aggregate_unit": "time",
+      "iterations": 7,
+      "real_time": 1.9672345103962079e+00,
+      "cpu_time": 1.9662999999999919e+00,
+      "time_unit": "ns"
+    },
+    {
+      "name": "BM_DecodeAddOrder/iterations:10000000_median",
+      "family_index": 0,
+      "per_family_instance_index": 0,
+      "run_name": "BM_DecodeAddOrder/iterations:10000000",
+      "run_type": "aggregate",
+      "repetitions": 7,
+      "threads": 1,
+      "aggregate_name": "median",
+      "aggregate_unit": "time",
+      "iterations": 7,
+      "real_time": 1.9710874883458016e+00,
+      "cpu_time": 1.9686000000000092e+00,
+      "time_unit": "ns"
+    },
+    {
+      "name": "BM_DecodeAddOrder/iterations:10000000_stddev",
+      "family_index": 0,
+      "per_family_instance_index": 0,
+      "run_name": "BM_DecodeAddOrder/iterations:10000000",
+      "run_type": "aggregate",
+      "repetitions": 7,
+      "threads": 1,
+      "aggregate_name": "stddev",
+      "aggregate_unit": "time",
+      "iterations": 7,
+      "real_time": 1.4683666860150962e-02,
+      "cpu_time": 1.5264774264127269e-02,
+      "time_unit": "ns"
+    },
+    {
+      "name": "BM_DecodeAddOrder/iterations:10000000_cv",
+      "family_index": 0,
+      "per_family_instance_index": 0,
+      "run_name": "BM_DecodeAddOrder/iterations:10000000",
+      "run_type": "aggregate",
+      "repetitions": 7,
+      "threads": 1,
+      "aggregate_name": "cv",
+      "aggregate_unit": "percentage",
+      "iterations": 7,
+      "real_time": 7.4641161399682946e-03,
+      "cpu_time": 7.7631970015396082e-03,
+      "time_unit": "ns"
+    },
+    {
+      "name": "BM_LOBEngineAddOrder/iterations:5000000_mean",
+      "family_index": 1,
+      "per_family_instance_index": 0,
+      "run_name": "BM_LOBEngineAddOrder/iterations:5000000",
+      "run_type": "aggregate",
+      "repetitions": 7,
+      "threads": 1,
+      "aggregate_name": "mean",
+      "aggregate_unit": "time",
+      "iterations": 7,
+      "real_time": 4.8279107149158209e+00,
+      "cpu_time": 4.8258000000000134e+00,
+      "time_unit": "ns"
+    },
+    {
+      "name": "BM_LOBEngineAddOrder/iterations:5000000_median",
+      "family_index": 1,
+      "per_family_instance_index": 0,
+      "run_name": "BM_LOBEngineAddOrder/iterations:5000000",
+      "run_type": "aggregate",
+      "repetitions": 7,
+      "threads": 1,
+      "aggregate_name": "median",
+      "aggregate_unit": "time",
+      "iterations": 7,
+      "real_time": 4.8284166026860476e+00,
+      "cpu_time": 4.8256000000000299e+00,
+      "time_unit": "ns"
+    },
+    {
+      "name": "BM_LOBEngineAddOrder/iterations:5000000_stddev",
+      "family_index": 1,
+      "per_family_instance_index": 0,
+      "run_name": "BM_LOBEngineAddOrder/iterations:5000000",
+      "run_type": "aggregate",
+      "repetitions": 7,
+      "threads": 1,
+      "aggregate_name": "stddev",
+      "aggregate_unit": "time",
+      "iterations": 7,
+      "real_time": 6.3646203020294835e-03,
+      "cpu_time": 5.2889822588390711e-03,
+      "time_unit": "ns"
+    },
+    {
+      "name": "BM_LOBEngineAddOrder/iterations:5000000_cv",
+      "family_index": 1,
+      "per_family_instance_index": 0,
+      "run_name": "BM_LOBEngineAddOrder/iterations:5000000",
+      "run_type": "aggregate",
+      "repetitions": 7,
+      "threads": 1,
+      "aggregate_name": "cv",
+      "aggregate_unit": "percentage",
+      "iterations": 7,
+      "real_time": 1.3182970187012785e-03,
+      "cpu_time": 1.0959804092252178e-03,
+      "time_unit": "ns"
+    }
+  ]
+}
