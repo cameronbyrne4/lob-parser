@@ -59,3 +59,22 @@ TEST(PriceLadderTest, CancelOrderReducesQtyAndClearsBest) {
     EXPECT_GT(lob.bids[static_cast<std::size_t>(idx_second)].order_count, 0u);
 }
 
+TEST(PriceLadderTest, ReduceOrderQtyDoesNotChangeOrderCount) {
+    LOB lob;
+    lob.tick_size = 1;
+
+    lob.add_order('B', 100, 50);
+    lob.add_order('B', 100, 25);
+
+    int idx = lob.price_to_index('B', 100);
+    ASSERT_GE(idx, 0);
+
+    auto& level = lob.bids[static_cast<std::size_t>(idx)];
+    EXPECT_EQ(level.total_qty, 75);
+    EXPECT_EQ(level.order_count, 2u);
+
+    lob.reduce_order_qty('B', 100, 10);
+    EXPECT_EQ(level.total_qty, 65);
+    EXPECT_EQ(level.order_count, 2u);
+}
+

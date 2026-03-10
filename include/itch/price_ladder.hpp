@@ -39,7 +39,12 @@ struct LOB {
     // Add quantity at the given price/side.
     void add_order(char side, std::int64_t price, std::uint32_t qty) noexcept;
 
+    // Reduce aggregated quantity at the given price/side WITHOUT changing order_count.
+    // Use this for partial executions / partial cancels where the order remains live.
+    void reduce_order_qty(char side, std::int64_t price, std::uint32_t qty) noexcept;
+
     // Cancel quantity at the given price/side.
+    // This is modeled as removing ONE order from the level (order_count -= 1).
     void cancel_order(char side, std::int64_t price, std::uint32_t qty) noexcept;
 
 private:
@@ -184,6 +189,48 @@ inline void LOB::update_best_ask_after_cancel() noexcept {
     }
 }
 
+inline void LOB::reduce_order_qty(char side, std::int64_t price, std::uint32_t qty) noexcept {
+    if (qty == 0 || tick_size <= 0) {
+        return;
+    }
+
+    if (side == 'B') {
+        int idx = bid_index(price);
+        if (idx < 0) {
+            return;
+        }
+        auto& level = bids[static_cast<std::size_t>(idx)];
+        if (level.order_count == 0) {
+            return;
+        }
+        auto to_remove = static_cast<std::int64_t>(qty);
+        if (to_remove > level.total_qty) {
+            to_remove = level.total_qty;
+        }
+        level.total_qty -= to_remove;
+        if (level.total_qty == 0 && price == best_bid_price) {
+            update_best_bid_after_cancel();
+        }
+    } else if (side == 'S') {
+        int idx = ask_index(price);
+        if (idx < 0) {
+            return;
+        }
+        auto& level = asks[static_cast<std::size_t>(idx)];
+        if (level.order_count == 0) {
+            return;
+        }
+        auto to_remove = static_cast<std::int64_t>(qty);
+        if (to_remove > level.total_qty) {
+            to_remove = level.total_qty;
+        }
+        level.total_qty -= to_remove;
+        if (level.total_qty == 0 && price == best_ask_price) {
+            update_best_ask_after_cancel();
+        }
+    }
+}
+
 inline void LOB::cancel_order(char side, std::int64_t price, std::uint32_t qty) noexcept {
     if (qty == 0 || tick_size <= 0) {
         return;
@@ -203,9 +250,7 @@ inline void LOB::cancel_order(char side, std::int64_t price, std::uint32_t qty) 
             to_remove = level.total_qty;
         }
         level.total_qty -= to_remove;
-        if (level.order_count > 0) {
-            level.order_count -= 1;
-        }
+        level.order_count -= 1;
         if (level.order_count == 0) {
             level.price = 0;
         }
@@ -226,9 +271,7 @@ inline void LOB::cancel_order(char side, std::int64_t price, std::uint32_t qty) 
             to_remove = level.total_qty;
         }
         level.total_qty -= to_remove;
-        if (level.order_count > 0) {
-            level.order_count -= 1;
-        }
+        level.order_count -= 1;
         if (level.order_count == 0) {
             level.price = 0;
         }

@@ -55,6 +55,50 @@ static std::array<std::byte, 36> make_add_order(char side, std::uint64_t order_r
     return buf;
 }
 
+// Helper to craft an Order Executed ('E') message buffer.
+static std::array<std::byte, 31> make_order_executed(std::uint64_t order_ref,
+                                                     std::uint32_t executed_shares) {
+    std::array<std::byte, 31> buf{};
+    buf[0] = std::byte{'E'};
+    // Stock locate = 1
+    buf[1] = std::byte{0x00};
+    buf[2] = std::byte{0x01};
+    // Tracking number = 1
+    buf[3] = std::byte{0x00};
+    buf[4] = std::byte{0x01};
+    // Timestamp = 1 (6 bytes)
+    buf[5]  = std::byte{0x00};
+    buf[6]  = std::byte{0x00};
+    buf[7]  = std::byte{0x00};
+    buf[8]  = std::byte{0x00};
+    buf[9]  = std::byte{0x00};
+    buf[10] = std::byte{0x01};
+    // Order ref (8 bytes) - keep consistent with make_add_order (low 16 set)
+    buf[11] = std::byte{0x00};
+    buf[12] = std::byte{0x00};
+    buf[13] = std::byte{0x00};
+    buf[14] = std::byte{0x00};
+    buf[15] = std::byte{0x00};
+    buf[16] = std::byte{0x00};
+    buf[17] = std::byte{static_cast<unsigned char>((order_ref >> 8) & 0xFF)};
+    buf[18] = std::byte{static_cast<unsigned char>(order_ref & 0xFF)};
+    // Executed shares (4 bytes)
+    buf[19] = std::byte{static_cast<unsigned char>((executed_shares >> 24) & 0xFF)};
+    buf[20] = std::byte{static_cast<unsigned char>((executed_shares >> 16) & 0xFF)};
+    buf[21] = std::byte{static_cast<unsigned char>((executed_shares >> 8) & 0xFF)};
+    buf[22] = std::byte{static_cast<unsigned char>(executed_shares & 0xFF)};
+    // Match number = 1
+    buf[23] = std::byte{0x00};
+    buf[24] = std::byte{0x00};
+    buf[25] = std::byte{0x00};
+    buf[26] = std::byte{0x00};
+    buf[27] = std::byte{0x00};
+    buf[28] = std::byte{0x00};
+    buf[29] = std::byte{0x00};
+    buf[30] = std::byte{0x01};
+    return buf;
+}
+
 TEST(LOBEngineTest, AddOrderUpdatesBook) {
     using TestEngine = LOBEngine<(1u << 12)>;
     TestEngine engine;
@@ -68,6 +112,21 @@ TEST(LOBEngineTest, AddOrderUpdatesBook) {
     ASSERT_GE(idx, 0);
     const auto& level = lob.bids[static_cast<std::size_t>(idx)];
     EXPECT_EQ(level.total_qty, 100);
+    EXPECT_EQ(level.order_count, 1u);
+}
+
+TEST(LOBEngineTest, PartialExecuteReducesQtyButKeepsOrderCount) {
+    using TestEngine = LOBEngine<(1u << 12)>;
+    TestEngine engine;
+
+    engine.process_message(make_add_order('B', 42, 100, 10000));
+    engine.process_message(make_order_executed(42, 40));
+
+    const LOB& lob = engine.lob();
+    int idx = lob.price_to_index('B', 10000);
+    ASSERT_GE(idx, 0);
+    const auto& level = lob.bids[static_cast<std::size_t>(idx)];
+    EXPECT_EQ(level.total_qty, 60);
     EXPECT_EQ(level.order_count, 1u);
 }
 

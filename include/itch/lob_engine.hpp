@@ -62,10 +62,11 @@ void LOBEngine<OrderMapCapacity>::process_message(std::span<const std::byte> raw
     case 'E': {
         auto msg = decode_order_executed(raw);
         if (auto* e = order_map_.find(msg.order_ref_number)) {
-            lob_.cancel_order(static_cast<char>(e->side), e->price, msg.executed_shares);
             if (e->qty <= msg.executed_shares) {
+                lob_.cancel_order(static_cast<char>(e->side), e->price, e->qty);
                 order_map_.erase(msg.order_ref_number);
             } else {
+                lob_.reduce_order_qty(static_cast<char>(e->side), e->price, msg.executed_shares);
                 e->qty -= msg.executed_shares;
             }
         }
@@ -74,10 +75,11 @@ void LOBEngine<OrderMapCapacity>::process_message(std::span<const std::byte> raw
     case 'C': {
         auto msg = decode_order_executed_with_price(raw);
         if (auto* e = order_map_.find(msg.order_ref_number)) {
-            lob_.cancel_order(static_cast<char>(e->side), e->price, msg.executed_shares);
             if (e->qty <= msg.executed_shares) {
+                lob_.cancel_order(static_cast<char>(e->side), e->price, e->qty);
                 order_map_.erase(msg.order_ref_number);
             } else {
+                lob_.reduce_order_qty(static_cast<char>(e->side), e->price, msg.executed_shares);
                 e->qty -= msg.executed_shares;
             }
         }
@@ -86,10 +88,11 @@ void LOBEngine<OrderMapCapacity>::process_message(std::span<const std::byte> raw
     case 'X': {
         auto msg = decode_order_cancel(raw);
         if (auto* e = order_map_.find(msg.order_ref_number)) {
-            lob_.cancel_order(static_cast<char>(e->side), e->price, msg.canceled_shares);
             if (e->qty <= msg.canceled_shares) {
+                lob_.cancel_order(static_cast<char>(e->side), e->price, e->qty);
                 order_map_.erase(msg.order_ref_number);
             } else {
+                lob_.reduce_order_qty(static_cast<char>(e->side), e->price, msg.canceled_shares);
                 e->qty -= msg.canceled_shares;
             }
         }
@@ -106,16 +109,18 @@ void LOBEngine<OrderMapCapacity>::process_message(std::span<const std::byte> raw
     case 'U': {
         auto msg = decode_order_replace(raw);
         if (auto* e = order_map_.find(msg.original_order_ref)) {
-            lob_.cancel_order(static_cast<char>(e->side), e->price, e->qty);
+            const auto side = static_cast<char>(e->side);
+            lob_.cancel_order(side, e->price, e->qty);
             order_map_.erase(msg.original_order_ref);
+
+            OrderEntry replacement{};
+            replacement.order_ref = msg.new_order_ref;
+            replacement.price     = msg.price;
+            replacement.qty       = msg.shares;
+            replacement.side      = static_cast<std::uint8_t>(side);
+            order_map_.insert(replacement);
+            lob_.add_order(side, replacement.price, replacement.qty);
         }
-        OrderEntry replacement{};
-        replacement.order_ref = msg.new_order_ref;
-        replacement.price     = msg.price;
-        replacement.qty       = msg.shares;
-        replacement.side      = static_cast<std::uint8_t>('B');
-        order_map_.insert(replacement);
-        lob_.add_order(static_cast<char>(replacement.side), replacement.price, replacement.qty);
         break;
     }
     default:
