@@ -44,11 +44,15 @@ if(benchmark_FOUND)
   add_executable(lob-bench
     tools/lob_bench.cpp
   )
+
+  # gperftools CPU profiler via vcpkg
+  find_package(gperftools CONFIG QUIET)
   target_link_libraries(lob-bench
     PRIVATE
       itch
       benchmark::benchmark
       benchmark::benchmark_main
+      $<$<TARGET_EXISTS:gperftools::profiler>:gperftools::profiler>
   )
 endif()
 
