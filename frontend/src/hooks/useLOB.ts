@@ -5,12 +5,18 @@ const apiUrl = import.meta.env.VITE_API_URL ?? "ws://localhost:8000";
 
 export function useLOB(symbol: string) {
   const setSnapshot = useLOBStore((s) => s.setSnapshot);
+  const setConnected = useLOBStore((s) => s.setConnected);
 
   useEffect(() => {
     if (!symbol) return;
 
     const url = `${apiUrl}/ws/lob/${encodeURIComponent(symbol.toUpperCase())}`;
     const ws = new WebSocket(url);
+
+    setConnected(false);
+
+    ws.onopen = () => setConnected(true);
+    ws.onclose = () => setConnected(false);
 
     ws.onmessage = (event) => {
       try {
@@ -51,6 +57,6 @@ export function useLOB(symbol: string) {
     return () => {
       ws.close();
     };
-  }, [symbol, setSnapshot]);
+  }, [symbol, setSnapshot, setConnected]);
 }
 
