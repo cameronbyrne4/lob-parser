@@ -16,10 +16,27 @@ export function useLOB(symbol: string) {
       try {
         const data = JSON.parse(event.data);
         if (data && typeof data === "object") {
+          const bids = Array.isArray((data as any).bids)
+            ? (data as any).bids.map((b: any) => ({
+                price: Number(b.price) || 0,
+                qty: Number(b.qty) || 0,
+                side: "bid" as const
+              }))
+            : [];
+          const asks = Array.isArray((data as any).asks)
+            ? (data as any).asks.map((a: any) => ({
+                price: Number(a.price) || 0,
+                qty: Number(a.qty) || 0,
+                side: "ask" as const
+              }))
+            : [];
+
           setSnapshot({
-            symbol: data.symbol ?? symbol.toUpperCase(),
-            best_bid: data.best_bid ?? 0,
-            best_ask: data.best_ask ?? 0
+            symbol: (data.symbol as string) ?? symbol.toUpperCase(),
+            best_bid: Number((data as any).best_bid) || 0,
+            best_ask: Number((data as any).best_ask) || 0,
+            bids,
+            asks
           });
         }
       } catch {

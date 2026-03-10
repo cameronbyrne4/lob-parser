@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useLOB } from "./hooks/useLOB";
 import { useLOBStore } from "./store/useLOBStore";
 import { TopOfBook } from "./components/TopOfBook";
+import { DepthChart } from "./components/DepthChart";
 
 export default function App() {
   const [symbol, setSymbol] = useState("AAPL");
@@ -24,7 +25,8 @@ export default function App() {
       <main className="app-main">
         <TopOfBook snapshot={snapshot} />
         <div className="panel">
-          <div className="panel-title">Depth (coming next)</div>
+          <div className="panel-title">Depth</div>
+          <DepthChart bids={snapshot?.bids ?? []} asks={snapshot?.asks ?? []} />
         </div>
       </main>
     </div>
